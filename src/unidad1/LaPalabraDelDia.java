@@ -4,16 +4,11 @@ import java.util.Random;
 import java.util.Scanner;
 
 public class LaPalabraDelDia {
+    static final int MAX_INTENTOS = 5;
     static final Random random = new Random();
     static final Scanner sc = new Scanner(System.in);
-    static final String NEGRO = "\u001b[30m";
-    static final String VERMELLO = "\u001b[31m";
     static final String VERDE = "\u001b[32m";
     static final String AMARELO = "\u001b[33m";
-    static final String AZUL = "\u001b[34m";
-    static final String MAGENTA = "\u001b[35m";
-    static final String CYAN = "\u001b[36m";
-    static final String BRANCO = "\u001b[37m";
     static final String RESET = "\u001B[0m";
     static final String[] DICCIONARIO = {
             "abrir", "actor", "ahora", "aislar", "aleta", "amigo", "anillo", "arbol", "arena", "avion", "bajar", "banco", "barco", "besar", "bolsa", "bruja", "bueno", "burro", "caber", "cable", "calle", "campo", "canto", "carne", "carta",
@@ -29,37 +24,84 @@ public class LaPalabraDelDia {
     };
 
     static void main() {
-        String[] tablero = new String[5];
+        String[] tablero = new String[MAX_INTENTOS];
         String palabraSecreta;
-        int intentos = 2;
-        tablero[0] = "LUNAS";
-        tablero[1] = "VERDE";
+        int numIntentos = 0;
 
-        palabraSecreta = escogerPalabra(DICCIONARIO);
-        System.out.println(palabraSecreta);
-        mostrarTablero(tablero, intentos);
+        palabraSecreta = escogerPalabra();
 
+        do {
+            mostrarTablero(tablero, palabraSecreta, numIntentos, false);
+            tablero[numIntentos] = leerIntento(numIntentos);
+            numIntentos++;
+        } while (!juegoFinalizado(palabraSecreta, tablero, numIntentos));
     }
 
-    private static String escogerPalabra(String[] diccionario) {
-        return diccionario[random.nextInt(0, diccionario.length)].toUpperCase();
+    private static String escogerPalabra() {
+        return LaPalabraDelDia.DICCIONARIO[random.nextInt(0, LaPalabraDelDia.DICCIONARIO.length)].toUpperCase();
     }
 
-    private static void mostrarTablero(String [] tablero, int intentos){
+    private static void mostrarTablero(String[] tablero, String palabraSecreta, int intentos, boolean juegoTerminado) {
         System.out.println("           ADIVINA");
         System.out.println("      LA PALABRA DEL DÍA");
-        for(int i = 0; i < intentos; i++){
-            mostrarIntento(tablero[i]);
+        for (int i = 0; i < intentos; i++) {
+            mostrarIntento(tablero[i], palabraSecreta);
             System.out.println();
         }
-        System.out.println("          _ _ _ _ _");
+        if (!juegoTerminado) {
+            System.out.println("          _ _ _ _ _");
+        }
+        System.out.println();
     }
 
-    private static void mostrarIntento(String palabraIntento){
+    private static void mostrarIntento(String palabraIntento, String palabraSecreta) {
+        String color;
+        char letra;
         System.out.print("          ");
-        for(int i = 0; i < palabraIntento.length(); i++){
-            System.out.print(palabraIntento.charAt(i) + " ");
+        for (int i = 0; i < palabraIntento.length(); i++) {
+            letra = palabraIntento.charAt(i);
+            color = calcularColor(palabraIntento, palabraSecreta, i);
+            System.out.print(color + letra + " " + RESET);
         }
+    }
+
+    private static String calcularColor(String palabraIntento, String palabraSecreta, int posicion) {
+        int contSecreta, contIntento;
+        String letra = palabraIntento.substring(posicion, posicion + 1);
+        if (palabraSecreta.substring(posicion, posicion + 1).equals(letra)) {
+            return VERDE;
+        } else if (!palabraSecreta.contains(letra)) {
+            return RESET;
+        } else {
+            contSecreta = palabraSecreta.length() - palabraSecreta.replaceAll(letra, "").length();
+            contIntento = palabraIntento.substring(posicion).length() - palabraIntento.substring(posicion).replaceAll(letra, "").length();
+            if (contIntento <= contSecreta) {
+                return AMARELO;
+            }
+        }
+        return RESET;
+    }
+
+    private static String leerIntento(int numIntentos) {
+        String intento;
+        do {
+            System.out.println("Intento " + (numIntentos + 1) + "?");
+            intento = sc.nextLine();
+        } while (intento.length() != 5);
+        return intento.toUpperCase();
+    }
+
+    private static boolean juegoFinalizado(String palabraSecreta, String[] tablero, int numIntentos) {
+        if (palabraSecreta.equals(tablero[numIntentos - 1])) {
+            mostrarTablero(tablero, palabraSecreta, numIntentos, true);
+            System.out.println("Enhorabuena! Ganaste!");
+            return true;
+        } else if (numIntentos == MAX_INTENTOS) {
+            mostrarTablero(tablero, palabraSecreta, numIntentos, true);
+            System.out.println("Lo sentimos! Has perdido!");
+            return true;
+        }
+        return false;
     }
 
 }
