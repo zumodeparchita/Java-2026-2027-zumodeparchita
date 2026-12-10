@@ -10,18 +10,29 @@ public class Ejercicio1 {
             "La contraseña debe contener al menos un número...", "Contraseña validada..."};
 
     static void main() {
-        String nombreCompleto, nombreFormateado, contrasena;
-        int resultadoValidacion;
+        String nombreCompleto, nombreFormateado, contrasena, identificador;
         System.out.print("\nIngrese su nombre completo: ");
         nombreCompleto = sc.nextLine();
         nombreFormateado = formatearNombre(nombreCompleto);
+
+        boolean contrasenaValidada = false;
         do {
             System.out.print("Ingrese su contraseña: ");
             contrasena = sc.nextLine();
-            resultadoValidacion = validarContrasena(contrasena);
-            System.out.println("\n" + MENSAJES_ERROR[resultadoValidacion] + "\n");
-        } while (resultadoValidacion != 5);
+            String[] errores = validarContrasena(contrasena);
+            if (!errores[0].equals("5")) {
+                System.out.println("\nContraseña inválida: ");
+            }
+            for (String errore : errores) {
+                System.out.println("- " + MENSAJES_ERROR[Integer.valueOf(errore)] + "\n");
+            }
+            if (errores[0].equals("5")) contrasenaValidada = true;
+        } while (!contrasenaValidada);
 
+        identificador = generarIdentificador(nombreFormateado);
+
+        System.out.println("Nombre completo: " + nombreFormateado);
+        System.out.println("Identificador generado: " + identificador);
 
     }
 
@@ -38,39 +49,59 @@ public class Ejercicio1 {
         return nombreFormateado;
     }
 
-    private static int validarContrasena(String contrasena) {
+    private static String[] validarContrasena(String contrasena) {
         char letra;
+        String codigosError = "";
         if (contrasena.length() < 8) {
-            return ERROR_LONGITUD;
+            codigosError = codigosError.concat(ERROR_LONGITUD + " ");
         }
         if (contrasena.contains(" ")) {
-            return ERROR_ESPACIOS;
+            codigosError = codigosError.concat(ERROR_ESPACIOS + " ");
         }
-
         int i = 0;
 
-        boolean hayNumeros = false;
-        boolean hayMinusculas = false;
-        boolean hayMayusculas = false;
-
+        boolean hayNumero = false;
+        boolean hayMayuscula = false;
+        boolean hayMinuscula = false;
         do {
             letra = contrasena.charAt(i);
-            if (Character.isDigit(letra) && !hayNumeros) {
-                hayNumeros = true;
+            if (Character.isDigit(letra) && !hayNumero) {
+                hayNumero = true;
             }
-            if (Character.isUpperCase(letra) && !hayMayusculas) {
-                hayMayusculas = true;
+            if (Character.isUpperCase(letra) && !hayMayuscula) {
+                hayMayuscula = true;
             }
-            if (Character.isLowerCase(letra) && !hayMinusculas) {
-                hayMinusculas = true;
+            if (Character.isLowerCase(letra) && !hayMinuscula) {
+                hayMinuscula = true;
             }
             i++;
-        } while (i < contrasena.length() && (!hayNumeros || !hayMayusculas || !hayMinusculas));
+        } while (i < contrasena.length() && (!hayMayuscula || !hayMinuscula || !hayNumero));
 
-        if (!hayNumeros) return ERROR_NUMEROS;
-        if (!hayMayusculas) return ERROR_MAYUSCULAS;
-        if (!hayMinusculas) return ERROR_MINUSCULAS;
+        if (!hayNumero) codigosError = codigosError.concat(ERROR_NUMEROS + " ");
+        if (!hayMayuscula) codigosError = codigosError.concat(ERROR_MAYUSCULAS + " ");
+        if (!hayMinuscula) codigosError = codigosError.concat(ERROR_MINUSCULAS + " ");
 
-        return CONTRASENA_VALIDADA;
+        String[] errores = codigosError.split("\\s+");
+
+        if (errores[0].isEmpty()) errores[0] = String.valueOf(CONTRASENA_VALIDADA);
+
+        return errores;
+    }
+
+    private static String generarIdentificador(String nombreFormateado) {
+        String letras = "";
+        String identificador;
+        String[] partesNombre = nombreFormateado.split("\\s+");
+
+        letras = letras.concat(partesNombre[0].substring(0, 1).toLowerCase()).concat(partesNombre[1].toLowerCase());
+        letras = letras
+                .replace("á", "a")
+                .replace("é", "e")
+                .replace("í", "i")
+                .replace("ó", "o")
+                .replace("ú", "u");
+        identificador = letras + letras.length();
+
+        return identificador;
     }
 }
