@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 public class Ejercicio1 {
     final static Scanner sc = new Scanner(System.in);
-    final static int ERROR_LONGITUD = 0, ERROR_ESPACIOS = 1, ERROR_MINUSCULAS = 2, ERROR_MAYUSCULAS = 3, ERROR_NUMEROS = 4, CONTRASENA_VALIDADA = 5;
+    final static int ERROR_LONGITUD = 0, ERROR_ESPACIOS = 1, ERROR_MINUSCULAS = 2, ERROR_MAYUSCULAS = 3, ERROR_NUMEROS = 4, CONTRASENA_VALIDADA = 5, LONGITUD_MAXIMA = 8;
     final static String[] MENSAJES_ERROR = {"La contraseña debe contener al menos 8 caracteres...", "La contraseña no debe contener espacios...",
             "La contraseña debe contener al menos una minúscula...", "La contraseña debe contener al menos una mayúscula...",
             "La contraseña debe contener al menos un número...", "Contraseña validada..."};
@@ -46,13 +46,13 @@ public class Ejercicio1 {
                             .concat(" "));
         }
 
-        return nombreFormateado;
+        return nombreFormateado.trim();
     }
 
     private static String[] validarContrasena(String contrasena) {
         char letra;
         String codigosError = "";
-        if (contrasena.length() < 8) {
+        if (contrasena.length() < LONGITUD_MAXIMA) {
             codigosError = codigosError.concat(ERROR_LONGITUD + " ");
         }
         if (contrasena.contains(" ")) {
