@@ -6,12 +6,11 @@ import java.util.Scanner;
 public class Ejercicio2 {
     final static Random random = new Random();
     final static Scanner sc = new Scanner(System.in);
-    //"ORDENADOR", "PROGRAMACION", "ALGORITMO", "VARIABLE",
-    final static String[] DICCIONARIO = {"BUCLE"};
+    final static String[] DICCIONARIO = {"BUCLE", "ORDENADOR", "PROGRAMACION", "ALGORITMO", "VARIABLE"};
     final static int NUM_MAX_INTENTOS = 6;
 
     static void main() {
-        String palabraSecreta = DICCIONARIO[random.nextInt(0, 1)];
+        String palabraSecreta = DICCIONARIO[random.nextInt(0, 6)];
         char[] intento = new char[palabraSecreta.length()];
         char letra;
         String letraIntentada;
