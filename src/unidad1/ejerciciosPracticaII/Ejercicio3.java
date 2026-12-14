@@ -31,13 +31,15 @@ public class Ejercicio3 {
                     reservarButaca(butacas);
                     break;
                 case 3:
+                    reservarGrupo(butacas);
                     break;
                 case 4:
                     break;
-                case 5:
-                    break;
+
             }
         } while (opcion != 5);
+
+        System.out.println("Finalizando programa...");
     }
 
     private static void rellenarButacasVacias(char[][] butacas) {
@@ -66,16 +68,35 @@ public class Ejercicio3 {
         do {
             System.out.println("Reservar butaca...");
             System.out.println("\tIntroduce la fila: ");
-            fila = (sc.nextInt()+1);
+            fila = (sc.nextInt() - 1);
             sc.nextLine();
             System.out.println("\tIntroduce la columna: ");
-            columna = (sc.nextInt()+1);
+            columna = (sc.nextInt() - 1);
             sc.nextLine();
-        } while (fila < 1 || fila > 5 && columna < 1 || columna > 6);
+            if ((fila > 0 && fila <= 5 && columna > 0 && columna <= 6) && butacas[fila][columna] == 'X') {
+                System.out.println("Lo siento... La butaca seleccionada ya está ocupada.\n");
+            }
+        } while ((fila < 0 || fila > 5 && columna < 0 || columna > 6) || butacas[fila][columna] != 'L');
         butacas[fila][columna] = 'X';
-        System.out.println("Butaca reservada correctamente...");
-
-
+        System.out.println("Butaca reservada correctamente...\n");
     }
+
+    private static void reservarGrupo(char[][] butacas) {
+        int fila, nPersonas;
+        System.out.println("\nReservar grupo...");
+        do {
+            System.out.println("\tIntroduce la fila: ");
+            fila = sc.nextInt();
+            sc.nextLine();
+            System.out.println("\tIntroduce el número de personas: ");
+            nPersonas = sc.nextInt();
+            sc.nextLine();
+        } while (fila < 0 || fila > 5 && nPersonas < 2 || nPersonas > 6);
+
+        for (int i = 0; i < butacas.length; i++) {
+
+        }
+    }
+}
 
 }
